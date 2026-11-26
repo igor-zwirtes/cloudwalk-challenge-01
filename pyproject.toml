@@ -13,5 +13,10 @@ dependencies = [
     "scipy==1.15.3",
 ]
 
+[project.optional-dependencies]
+explainability = [
+    "shap==0.48.0",
+]
+
 [tool.uv]
 package = false
