@@ -1,15 +1,20 @@
 
 """Avalia a estabilidade das explicações SHAP sob pequenas perturbações."""
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
 from catboost import Pool
 from scipy.stats import spearmanr
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
+
 from predizer import carregar_modelo, preparar_features
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = PROJECT_DIR
 SEED = 42
 THREADS = 2
 BACKGROUND_SIZE = 100

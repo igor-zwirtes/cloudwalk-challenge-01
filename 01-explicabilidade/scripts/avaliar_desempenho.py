@@ -1,14 +1,19 @@
 from pathlib import Path
+import sys
 import time
 
 import pandas as pd
 from catboost import Pool
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
+
 from predizer import carregar_modelo, preparar_features
 
 
 # Configurações
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = PROJECT_DIR
 DADOS_DIR = BASE_DIR / "dados"
 RESULTADOS_DIR = BASE_DIR / "resultados"
 

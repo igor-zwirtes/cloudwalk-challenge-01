@@ -1,13 +1,18 @@
 
 """Seleciona casos representativos de baixo, médio e alto risco."""
 from pathlib import Path
+import sys
 
 import numpy as np
 import pandas as pd
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
+
 from predizer import carregar_modelo, predizer
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = PROJECT_DIR
 
 def main():
     model, manifest = carregar_modelo()

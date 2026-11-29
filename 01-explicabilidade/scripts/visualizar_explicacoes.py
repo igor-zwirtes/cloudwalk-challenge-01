@@ -6,7 +6,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 ARQUIVO = BASE_DIR / "resultados" / "explicacoes_shap.csv"
 SAIDA = BASE_DIR / "resultados" / "comparacao_shap.png"
 

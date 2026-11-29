@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 ARQUIVO = BASE_DIR / "resultados" / "explicacoes_shap.csv"
 
 
