@@ -95,8 +95,8 @@ def main():
         RESULTADOS_DIR / "casos_selecionados.csv"
     )
 
-    validacao = pd.read_csv(
-        DADOS_DIR / "validacao.csv"
+    teste = pd.read_csv(
+        DADOS_DIR / "teste.csv"
     )
 
     # ---------------------------------------------------------
@@ -139,8 +139,8 @@ def main():
     for _, caso in casos.iterrows():
         solicitacao_id = str(caso["solicitacao_id"])
 
-        caso_frame = validacao.loc[
-            validacao[manifest["id"]].astype(str) == solicitacao_id
+        caso_frame = teste.loc[
+            teste[manifest["id"]].astype(str) == solicitacao_id
         ]
 
         if caso_frame.empty:

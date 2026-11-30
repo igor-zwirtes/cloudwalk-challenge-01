@@ -170,7 +170,7 @@ def main():
     model, manifest = carregar_modelo()
 
     treino = pd.read_csv(BASE_DIR / "dados" / "treino.csv")
-    validacao = pd.read_csv(BASE_DIR / "dados" / "validacao.csv")
+    teste = pd.read_csv(BASE_DIR / "dados" / "teste.csv")
 
     background_raw = treino.sample(
         n=BACKGROUND_SIZE,
@@ -194,8 +194,8 @@ def main():
         solicitacao_id = caso[manifest["id"]]
         categoria = caso["categoria"]
 
-        linha = validacao.loc[
-            validacao[manifest["id"]] == solicitacao_id
+        linha = teste.loc[
+            teste[manifest["id"]] == solicitacao_id
         ]
 
         if len(linha) != 1:

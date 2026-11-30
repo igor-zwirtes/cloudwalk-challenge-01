@@ -41,15 +41,15 @@ def main():
     selecao = pd.read_csv(
         BASE_DIR / "resultados" / "casos_selecionados.csv"
     )
-    validacao = pd.read_csv(BASE_DIR / "dados" / "validacao.csv")
+    teste = pd.read_csv(BASE_DIR / "dados" / "teste.csv")
 
     resultados = []
 
     for _, caso in selecao.iterrows():
         solicitacao_id = caso[manifest["id"]]
 
-        linha = validacao.loc[
-            validacao[manifest["id"]] == solicitacao_id
+        linha = teste.loc[
+            teste[manifest["id"]] == solicitacao_id
         ]
 
         if len(linha) != 1:

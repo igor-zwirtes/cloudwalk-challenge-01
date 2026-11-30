@@ -17,14 +17,14 @@ BASE_DIR = PROJECT_DIR
 def main():
     model, manifest = carregar_modelo()
 
-    validacao = pd.read_csv(BASE_DIR / "dados" / "validacao.csv")
+    teste = pd.read_csv(BASE_DIR / "dados" / "teste.csv")
 
-    probabilidades = predizer(validacao, model, manifest)
+    probabilidades = predizer(teste, model, manifest)
 
     resultados = pd.DataFrame({
-        manifest["id"]: validacao[manifest["id"]],
+        manifest["id"]: teste[manifest["id"]],
         "probabilidade_inadimplencia": probabilidades,
-        "inadimplente_90d": validacao[manifest["target"]],
+        "inadimplente_90d": teste[manifest["target"]],
     })
 
     percentis = {

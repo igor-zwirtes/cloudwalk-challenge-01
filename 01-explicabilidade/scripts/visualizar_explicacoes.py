@@ -15,9 +15,9 @@ def main():
     dados = pd.read_csv(ARQUIVO)
 
     casos = [
-        ("S0006703", "Baixo risco"),
-        ("S0011713", "Risco intermediário"),
-        ("S0000426", "Alto risco"),
+        ("S0007173", "Baixo risco"),
+        ("S0016371", "Risco intermediário"),
+        ("S0005455", "Alto risco"),
     ]
 
     fig, axes = plt.subplots(1, 3, figsize=(19, 9))
