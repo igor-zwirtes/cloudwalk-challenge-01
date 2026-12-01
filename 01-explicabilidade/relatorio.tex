@@ -1,0 +1,165 @@
+\documentclass[10pt,a4paper]{article}
+
+% ------------------------------------------------
+% Pacotes
+% ------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{enumitem}
+
+% ------------------------------------------------
+% Configurações
+% ------------------------------------------------
+\geometry{
+    top=1.5cm,
+    bottom=1.5cm,
+    left=1.7cm,
+    right=1.7cm
+}
+
+\setlength{\parindent}{1em}
+\setlength{\parskip}{2pt}
+\setlist{nosep}
+\renewcommand{\arraystretch}{1.12}
+
+% ------------------------------------------------
+% Documento
+% ------------------------------------------------
+\begin{document}
+
+\begin{center}
+    {\Large\textbf{Explicabilidade Local de Modelo de Risco de Crédito}}\\[4pt]
+    {\normalsize Análise com SHAP em um modelo CatBoost}
+\end{center}
+
+\vspace{-4pt}
+
+\section{Objetivo e metodologia}
+
+Este experimento avalia a explicabilidade local de um modelo pré-treinado de classificação de risco de crédito, desenvolvido com CatBoost. O objetivo é identificar quais características mais contribuem para previsões individuais, verificar a fidelidade das explicações, avaliar sua estabilidade diante de pequenas perturbações nos dados e medir o custo computacional da geração das explicações.
+
+Foi utilizado o método SHAP (\textit{SHapley Additive exPlanations}), por meio da implementação nativa do CatBoost (\texttt{ShapValues}), permitindo trabalhar diretamente com variáveis numéricas e categóricas. O conjunto de referência (\textit{background}) foi composto por 100 observações amostradas aleatoriamente do conjunto de treinamento, utilizando a semente 42.
+
+Foram selecionadas três solicitações do conjunto de teste, correspondentes às regiões de baixo, médio e alto risco previsto. A seleção foi realizada pelas probabilidades mais próximas dos percentis 10\%, 50\% e 90\%, respectivamente:
+
+\begin{table}[h]
+    \centering
+    \small
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Categoria} & \textbf{Solicitação} & \textbf{Probabilidade prevista} \\
+        \midrule
+        Baixo risco & S0007173 & 6,45\% \\
+        Médio risco & S0016371 & 17,97\% \\
+        Alto risco & S0005455 & 53,47\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+As três solicitações possuem rótulo observado igual a zero. As categorias representam faixas de risco previsto pelo modelo, e não a ocorrência efetiva de inadimplência.
+
+\section{Explicações locais}
+
+As contribuições SHAP foram calculadas na escala de saída bruta do modelo (\textit{RawFormulaVal}), correspondente aos log-odds. Valores positivos aumentam essa saída, enquanto valores negativos a reduzem. A soma das contribuições com o valor-base reconstrói a previsão nessa escala.
+
+\begingroup
+\sloppy
+
+No caso de baixo risco (S0007173), a maior contribuição positiva veio de \texttt{valor\_solicitado} (+1,229). Também contribuíram positivamente \texttt{divida\_atual} (+0,112) e \texttt{relacionamento\_meses} (+0,072). Em sentido contrário, destacaram-se \texttt{receita\_mensal} (-0,658), \texttt{comprometimento\_receita} (-0,523) e \texttt{saldo\_medio} (-0,466), que reduziram a saída do modelo.
+
+No caso de risco médio (S0016371), as maiores contribuições positivas
+foram de \texttt{variacao\_receita\_3m} (+0,334), \texttt{saldo\_medio}
+(+0,184) e \texttt{receita\_mensal} (+0,163). As principais contribuições
+negativas foram de \texttt{comprometimento\_receita} (-0,348),
+\texttt{atrasos\_12m} (-0,282) e \texttt{valor\_solicitado} (-0,277).
+
+No caso de alto risco (S0005455), as maiores contribuições positivas
+foram de \texttt{atrasos\_12m} (+0,413),
+\texttt{variacao\_receita\_3m} (+0,326) e
+\texttt{margem\_liquida} (+0,217). Entre as contribuições negativas,
+destacaram-se \texttt{relacionamento\_meses} (-0,118),
+\texttt{valor\_solicitado} (-0,112) e
+\texttt{divida\_atual} (-0,104).
+
+\endgroup
+
+Os resultados mostram que a importância e a direção das contribuições dependem do contexto de cada solicitação. Uma característica não possui necessariamente o mesmo efeito em todas as observações, pois o modelo pode representar relações não lineares e interações entre variáveis. As contribuições não devem ser interpretadas como efeitos causais.
+
+\section{Fidelidade das explicações}
+
+A fidelidade foi avaliada verificando se a soma do valor-base com as contribuições SHAP reconstrói a saída bruta produzida pelo modelo. Para as três solicitações originais, o erro absoluto médio foi de aproximadamente $3{,}70 \times 10^{-16}$, com erro máximo de $6{,}66 \times 10^{-16}$. Nas observações perturbadas, os erros de reconstrução também permaneceram próximos à precisão numérica de ponto flutuante.
+
+Esses resultados confirmam a propriedade de aditividade das explicações em relação à saída bruta do CatBoost. Essa verificação demonstra fidelidade matemática à previsão do modelo, mas não mede a qualidade preditiva do modelo nem sua correspondência com os resultados reais de inadimplência.
+
+\section{Estabilidade}
+
+A estabilidade foi avaliada por meio de 20 perturbações para cada uma das três solicitações, totalizando 60 observações. Foram aplicadas pequenas alterações em variáveis numéricas, respeitando seus domínios e, quando pertinente, preservando relações entre variáveis monetárias. As explicações das observações perturbadas foram comparadas às explicações originais.
+
+\begin{table}[h]
+    \centering
+    \small
+    \begin{tabularx}{\linewidth}{lXXXX}
+        \toprule
+        \textbf{Solicitação} &
+        \textbf{Spearman} &
+        \textbf{Jaccard Top 5} &
+        \textbf{Variação SHAP} &
+        \textbf{Variação abs. da prob.} \\
+        \midrule
+        Baixo risco & 0,901 & 0,867 & 11,41\% & 1,73 p.p. \\
+        Médio risco & 0,908 & 1,000 & 17,69\% & 4,72 p.p. \\
+        Alto risco & 0,884 & 0,983 & 28,23\% & 11,58 p.p. \\
+        \bottomrule
+    \end{tabularx}
+    \caption{Médias das métricas de estabilidade para cada solicitação.}
+\end{table}
+
+A correlação de Spearman indica preservação relativamente alta da ordenação das contribuições nos três casos. A similaridade Top 5 também foi elevada, especialmente nos casos médio e alto. Isso indica que as características mais relevantes permaneceram, em geral, entre as principais contribuições.
+
+Entretanto, a preservação da ordenação não implica estabilidade das magnitudes nem da previsão. A variação relativa das contribuições SHAP foi maior no caso de alto risco (28,23\%), enquanto a variação absoluta média da probabilidade chegou a 11,58 pontos percentuais. No caso médio, apesar da similaridade Top 5 igual a 1,000, algumas perturbações produziram alterações expressivas na probabilidade prevista.
+
+Esses resultados mostram que a estabilidade depende da região analisada e da métrica utilizada. A avaliação está limitada às três solicitações selecionadas e ao procedimento específico de perturbação adotado. As alterações artificiais não representam necessariamente todas as variações possíveis em dados reais.
+
+\section{Desempenho computacional}
+
+O desempenho foi medido com o modelo e o conjunto de referência previamente carregados para as medições individuais. Após um aquecimento, foram realizadas dez medições por solicitação. O tempo individual inclui a preparação da observação e o cálculo de seus valores SHAP.
+
+\begin{table}[h]
+    \centering
+    \small
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Solicitação} & \textbf{Tempo médio por explicação} \\
+        \midrule
+        S0007173 & 104,80 ms \\
+        S0016371 & 105,02 ms \\
+        S0005455 & 97,06 ms \\
+        \midrule
+        \textbf{Média dos casos} & \textbf{102,29 ms} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A preparação inicial, que inclui carregamento do modelo, leitura dos dados de treinamento, amostragem do conjunto de referência e construção do objeto \texttt{Pool}, apresentou tempo médio de 47,46 ms em cinco medições.
+
+Os tempos individuais foram relativamente semelhantes entre os três casos, indicando custo computacional consistente nesse experimento. Os resultados não incluem toda a sobrecarga de uma aplicação em produção, como comunicação entre serviços, processamento de requisições e apresentação das explicações.
+
+\section{Limitações e conclusão}
+
+O experimento demonstrou que o SHAP nativo do CatBoost permite produzir explicações locais aditivas para o modelo avaliado, inclusive com variáveis categóricas. A reconstrução da saída bruta apresentou erro numérico desprezível, e os tempos de execução ficaram próximos de 102 ms por explicação nas condições testadas.
+
+A análise de estabilidade revelou que a ordenação das contribuições tende a ser preservada sob as perturbações adotadas, mas suas magnitudes e as probabilidades previstas podem variar consideravelmente. Essa diferença evidencia que a estabilidade da ordenação dos fatores não garante estabilidade da previsão.
+
+Além disso, os dados utilizados são sintéticos, e apenas três solicitações foram analisadas. Portanto, os resultados não permitem generalizações sobre a estabilidade do modelo em dados reais ou sobre seu desempenho em produção.
+
+Em conjunto, os resultados indicam que o SHAP é uma ferramenta viável para interpretar previsões individuais do modelo estudado, desde que suas contribuições sejam entendidas como explicações da saída do modelo, e não como relações causais ou garantias sobre o comportamento futuro dos solicitantes.
+
+\end{document}
